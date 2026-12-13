@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light only">
+<meta name="supported-color-schemes" content="light">
+<title>Happy Birthday, My Love</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Poppins:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- background layers -->
+<div id="sky"></div>
+<div id="floaters"></div>
+<canvas id="confetti"></canvas>
+
+<!-- Song: apna mp3 "song.mp3" naam se isi folder me rakho -->
+<audio id="song" src="song.mp3" preload="auto"></audio>
+
+<main>
+
+  <!-- SCREEN 1 -->
+  <section class="screen a-bounce on paused" id="s0">
+    <div class="card">
+      <div class="emo">🎂</div>
+      <h1 class="line big">Happy Birthday, My Love!</h1>
+      <p class="line small">Warning: this page contains an extremely dangerous amount of love.</p>
+      <button class="btn start" id="start">Tap to start 🎵</button>
+      <button class="btn next" data-go="1">Next</button>
+    </div>
+  </section>
+
+  <!-- SCREEN 2 -->
+  <section class="screen a-slide" id="s1">
+    <div class="card">
+      <div class="emo">🎈</div>
+      <p class="line">Another year older, and somehow you only get prettier.</p>
+      <p class="line">Science cannot explain it.</p>
+      <p class="line">Even Google gave up on this one.</p>
+      <button class="btn next" data-go="2">Next</button>
+    </div>
+  </section>
+
+  <!-- SCREEN 3 -->
+  <section class="screen a-zoom" id="s2">
+    <div class="card">
+      <div class="emo">😊</div>
+      <p class="line big">Your smile</p>
+      <p class="line">is my favorite notification.</p>
+      <p class="line">And no, I never put it on silent.</p>
+      <button class="btn next" data-go="3">Next</button>
+    </div>
+  </section>
+
+  <!-- SCREEN 4 -->
+  <section class="screen a-blur" id="s3">
+    <div class="card">
+      <div class="emo">🍕</div>
+      <p class="line">I would share my last slice of pizza with you.</p>
+      <p class="line">That is real love, okay?</p>
+      <p class="line">Please do not test me on this.</p>
+      <button class="btn next" data-go="4">Next</button>
+    </div>
+  </section>
+
+  <!-- SCREEN 5 -->
+  <section class="screen a-rise" id="s4">
+    <div class="card">
+      <div class="emo">💖</div>
+      <p class="line">But seriously, my dear...</p>
+      <p class="line">Your happiness matters more to me than anything in this world.</p>
+      <p class="line">Every smile of yours is my biggest win, and I promise to keep it safe forever.</p>
+      <button class="btn next" data-go="5">Next</button>
+    </div>
+  </section>
+
+  <!-- SCREEN 6 : the question -->
+  <section class="screen a-bounce" id="s5">
+    <div class="card">
+      <div class="emo" id="finalEmo">💍</div>
+
+      <div id="ask" style="display:contents">
+        <p class="line">Okay, one last question before you go...</p>
+        <p class="line big">Are you my wife?</p>
+        <div class="row" id="btns">
+          <button class="btn" id="yes">Yes</button>
+          <button class="btn" id="no">No</button>
+        </div>
+      </div>
+
+      <div id="love" class="love hide">
+        <p class="line big glow-pulse" style="color:#ff8fb8;text-shadow:0 0 8px rgba(255,120,170,.9),0 0 22px rgba(255,120,170,.9)">I love you so much,<br>meri pyari patni ji 💖</p>
+        <p class="line small" style="margin-top:14px;color:#ffe08a;text-shadow:0 0 10px rgba(255,209,102,.8)">Wrong answer was never an option anyway 😏</p>
+        <p class="line small" style="margin-top:6px;color:#9df3ff;text-shadow:0 0 10px rgba(125,243,255,.8)">Happy Birthday once again, my love 🎂</p>
+
+        <div class="reply">
+          <p class="line small hint">Send me a reply 💌</p>
+          <div class="chips">
+            <button class="chip" data-msg="I love you too, my husband 💕">I love you too 💕</button>
+            <button class="chip" data-msg="Best husband ever, now where is my gift? 🎁">Where is my gift? 🎁</button>
+            <button class="chip" data-msg="Okay okay, you win 😂 I love you!">You win 😂</button>
+          </div>
+          <textarea id="msg" rows="2" maxlength="300" placeholder="Or write your own reply..."></textarea>
+          <button class="btn" id="send">Send reply 💌</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<script>
+/* ==========================================================
+   SETTINGS
+   ========================================================== */
+const STEP = 0.3;   // har word ke beech ka gap (seconds) - gaane ke hisaab se badlo
+const PALETTE = [
+  ['#ffd166', 'rgba(255,209,102,.85)'],
+  ['#ff8fb8', 'rgba(255,143,184,.85)'],
+  ['#7df3ff', 'rgba(125,243,255,.85)'],
+  ['#c3b1ff', 'rgba(195,177,255,.85)'],
+  ['#9dffb0', 'rgba(157,255,176,.85)'],
+  ['#ffb36b', 'rgba(255,179,107,.85)']
+];
+const NO_TEXTS = ['No', 'Nope 😜', 'Try again!', 'Too slow!', 'Pakad ke dikha 😎', 'Arre arre!', 'Not today 🙈', 'Haha, no way', 'Almost! 😂'];
+
+const song = document.getElementById('song');
+
+/* ==========================================================
+   1) Lines ko words me todna (colour + delay ke sath)
+   ========================================================== */
+let colorIdx = 0;
+document.querySelectorAll('.screen').forEach(sec => {
+  let n = 0;
+  sec.querySelectorAll('.line').forEach(line => {
+    if (line.closest('#love')) return;               // final message alag se aayega
+    const html = line.innerHTML.split(/<br\s*\/?>/i);
+    line.innerHTML = '';
+    html.forEach((part, pi) => {
+      part.trim().split(/\s+/).forEach(word => {
+        const s = document.createElement('span');
+        const c = PALETTE[colorIdx++ % PALETTE.length];
+        s.className = 'w';
+        s.textContent = word;
+        s.style.setProperty('--c', c[0]);
+        s.style.setProperty('--g', c[1]);
+        s.style.setProperty('--d', (0.6 + n * STEP) + 's');
+        n++;
+        line.appendChild(s);
+        line.appendChild(document.createTextNode(' '));
+      });
+      if (pi < html.length - 1) line.appendChild(document.createElement('br'));
+    });
+    n += 2;                                          // lines ke beech thoda pause
+  });
+});
+
+/* ==========================================================
+   2) Animation khatam hone par hi Next button aaye
+   ========================================================== */
+function whenDone(sec, cb) {
+  const words = sec.querySelectorAll('.w');
+  if (!words.length) return cb();
+  words[words.length - 1].addEventListener('animationend', cb, { once: true });
+}
+
+function showScreen(i) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('on'));
+  const sec = document.getElementById('s' + i);
+  sec.classList.add('on');
+  whenDone(sec, () => {
+    const next = sec.querySelector('.next');
+    if (next) next.classList.add('show');
+    if (i === 5) document.getElementById('btns').classList.add('show');
+  });
+}
+
+/* Screen 1: music ke liye pehle ek tap chahiye */
+document.getElementById('start').addEventListener('click', function () {
+  this.classList.add('hide');
+  song.play().catch(() => {});
+  const s0 = document.getElementById('s0');
+  s0.classList.remove('paused');
+  whenDone(s0, () => s0.querySelector('.next').classList.add('show'));
+});
+
+document.querySelectorAll('.next').forEach(b => {
+  b.addEventListener('click', () => showScreen(Number(b.dataset.go)));
+});
+
+/* ==========================================================
+   3) "No" button - ye bhaagta rahega (click hota hi nahi)
+   ========================================================== */
+const noBtn  = document.getElementById('no');
+const yesBtn = document.getElementById('yes');
+let dodges = 0;
+let base = null;
+
+function dodge(e) {
+  e.preventDefault();
+  e.stopPropagation();
+  if (!base) {                                       // button ki original jagah
+    noBtn.style.transform = 'none';
+    base = noBtn.getBoundingClientRect();
+  }
+  const pad = 12;
+  const x = pad + Math.random() * (window.innerWidth  - base.width  - pad * 2);
+  const y = pad + Math.random() * (window.innerHeight - base.height - pad * 2);
+  noBtn.style.transform = 'translate(' + (x - base.left) + 'px,' + (y - base.top) + 'px)';
+
+  dodges++;
+  noBtn.textContent = NO_TEXTS[dodges % NO_TEXTS.length];
+  yesBtn.style.transform = 'scale(' + Math.min(1 + dodges * 0.05, 1.3) + ')';   // Yes bada hota jayega
+}
+['pointerenter', 'pointerdown', 'touchstart', 'click'].forEach(t =>
+  noBtn.addEventListener(t, dodge, { passive: false })
+);
+
+/* ==========================================================
+   4) "Yes" - love message + confetti
+   ========================================================== */
+yesBtn.addEventListener('click', () => {
+  document.getElementById('ask').classList.add('hide');
+  document.getElementById('love').classList.remove('hide');
+  document.getElementById('finalEmo').textContent = '💖';
+  noBtn.classList.add('hide');
+  for (let i = 0; i < 40; i++) setTimeout(() => spawnFloater(true), i * 90);
+  confettiBurst();
+});
+
+/* ==========================================================
+   4b) Reply - WhatsApp me bhejta hai
+   ========================================================== */
+const PHONE = '';   // apna number country code ke sath likho, jaise '919876543210' (+ ya space nahi)
+
+document.querySelectorAll('.chip').forEach(ch => {
+  ch.addEventListener('click', () => {
+    document.getElementById('msg').value = ch.dataset.msg;
+  });
+});
+document.getElementById('send').addEventListener('click', () => {
+  const text = document.getElementById('msg').value.trim() || 'I love you too 💕';
+  window.location.href = 'https://wa.me/' + PHONE + '?text=' + encodeURIComponent(text);
+});
+
+/* ==========================================================
+   4c) Song: page chhodte hi ya back karte hi band
+   ========================================================== */
+let wasPlaying = false;
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) {
+    wasPlaying = !song.paused;
+    song.pause();
+  } else if (wasPlaying && !song.ended) {
+    song.play().catch(() => {});
+    wasPlaying = false;
+  }
+});
+window.addEventListener('pagehide', () => {
+  wasPlaying = false;
+  song.pause();
+  song.currentTime = 0;
+});
+
+/* ==========================================================
+   5) Background: stars + floating hearts
+   ========================================================== */
+const sky = document.getElementById('sky');
+for (let i = 0; i < 70; i++) {
+  const s = document.createElement('div');
+  const size = 1 + Math.random() * 2.5;
+  s.className = 'star';
+  s.style.width = s.style.height = size + 'px';
+  s.style.left = Math.random() * 100 + '%';
+  s.style.top = Math.random() * 100 + '%';
+  s.style.animationDuration = 2 + Math.random() * 4 + 's';
+  s.style.animationDelay = Math.random() * 4 + 's';
+  sky.appendChild(s);
+}
+
+const floaters = document.getElementById('floaters');
+function spawnFloater(many) {
+  const f = document.createElement('span');
+  const icons = ['💖', '💗', '💕', '✨', '🎈', '🌸'];
+  f.className = 'floater';
+  f.textContent = icons[Math.floor(Math.random() * icons.length)];
+  f.style.left = Math.random() * 100 + '%';
+  f.style.fontSize = 14 + Math.random() * 24 + 'px';
+  f.style.animationDuration = (many ? 4 : 7) + Math.random() * 6 + 's';
+  floaters.appendChild(f);
+  setTimeout(() => f.remove(), 14000);
+}
+setInterval(spawnFloater, 900);
+
+/* ==========================================================
+   6) Confetti (bina library ke)
+   ========================================================== */
+const cv = document.getElementById('confetti');
+const ctx = cv.getContext('2d');
+let parts = [];
+function sizeCanvas() { cv.width = innerWidth; cv.height = innerHeight; }
+sizeCanvas();
+addEventListener('resize', sizeCanvas);
+
+function confettiBurst() {
+  const colors = ['#ff4f9a', '#ffd166', '#7df3ff', '#9dffb0', '#c3b1ff', '#ff8a3d'];
+  for (let i = 0; i < 160; i++) {
+    parts.push({
+      x: innerWidth / 2, y: innerHeight * 0.45,
+      vx: (Math.random() - 0.5) * 14, vy: -Math.random() * 14 - 4,
+      w: 6 + Math.random() * 6, h: 8 + Math.random() * 8,
+      r: Math.random() * 6, vr: (Math.random() - 0.5) * 0.4,
+      c: colors[Math.floor(Math.random() * colors.length)], life: 0
+    });
+  }
+  if (parts.length === 160) loop();
+}
+function loop() {
+  ctx.clearRect(0, 0, cv.width, cv.height);
+  parts.forEach(p => {
+    p.vy += 0.28; p.x += p.vx; p.y += p.vy; p.r += p.vr; p.life++;
+    ctx.save();
+    ctx.translate(p.x, p.y);
+    ctx.rotate(p.r);
+    ctx.fillStyle = p.c;
+    ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+    ctx.restore();
+  });
+  parts = parts.filter(p => p.y < cv.height + 30 && p.life < 260);
+  if (parts.length) requestAnimationFrame(loop);
+  else ctx.clearRect(0, 0, cv.width, cv.height);
+}
+</script>
+</body>
+</html>
